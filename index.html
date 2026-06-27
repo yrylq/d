@@ -1,0 +1,695 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>财神爷抽签 · 国学赐福</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+font-family: "PingFang SC", "Microsoft YaHei", "Noto Serif SC", "华文楷体", "KaiTi", "楷体", serif;
+min-height: 100vh; display: flex; justify-content: center; align-items: center;
+background: #2d0e0e; padding: 16px; position: relative; overflow-x: hidden; overflow-y: auto;
+}
+.auspicious-bg {
+position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+background-image: url('https://file.vidhubfile.com/imgtok/post/8pACAaM/f_001.webp');
+background-size: cover; background-position: center; background-repeat: no-repeat;
+background-color: #2d0e0e; z-index: -2;
+}
+.cloud-pattern {
+position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" opacity="0.06"><path d="M30 60 Q45 30 70 45 Q85 20 110 35 Q130 15 150 40 Q170 30 175 55 Q190 60 180 75 Q160 85 130 80 Q100 90 70 80 Q45 85 30 75 Q15 80 20 65 Z" fill="%23f5e56c"/></svg>');
+background-size: 180px 90px; z-index: -1; pointer-events: none;
+}
+#coin-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+#smoke-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.side-decoration {
+position: fixed; top: 0; height: 100%; display: flex; flex-direction: column;
+align-items: center; justify-content: center; z-index: 1; width: 18%; min-width: 120px; gap: 20px;
+}
+.left-side { left: 2%; } .right-side { right: 2%; }
+
+/* 太极图 + 道字 */
+.taiji-container {
+position: relative;
+width: 200px; height: 200px;
+animation: rotateBagua 20s linear infinite;
+}
+.bagua-svg {
+width: 100%; height: 100%;
+filter: drop-shadow(0 0 12px rgba(245, 197, 66, 0.9));
+display: block;
+}
+.taiji-text {
+position: absolute;
+top: 50%; left: 50%;
+transform: translate(-50%, -50%);
+font-size: 48px;
+font-weight: bold;
+color: #f5e56c;
+text-shadow: 0 0 18px #b8860b;
+font-family: "华文楷体", "KaiTi", "楷体", serif;
+pointer-events: none;
+z-index: 3;
+letter-spacing: 4px;
+}
+
+/* 佛徽章 + 佛字 */
+.fo-container {
+position: relative;
+width: 200px; height: 200px;
+animation: rotateBagua 20s linear infinite;
+}
+.fo-svg {
+width: 100%; height: 100%;
+filter: drop-shadow(0 0 12px rgba(245, 197, 66, 0.9));
+display: block;
+}
+.fo-text {
+position: absolute;
+top: 50%; left: 50%;
+transform: translate(-50%, -50%);
+font-size: 48px;
+font-weight: bold;
+color: #f5e56c;
+text-shadow: 0 0 18px #b8860b;
+font-family: "华文楷体", "KaiTi", "楷体", serif;
+pointer-events: none;
+z-index: 3;
+letter-spacing: 4px;
+}
+
+@keyframes rotateBagua { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.quote-box {
+writing-mode: vertical-rl; text-orientation: upright; color: #f5e6c4; font-size: 1rem;
+letter-spacing: 4px; text-shadow: 0 0 10px #b8860b, 2px 2px 4px #000;
+background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(8px); padding: 18px 10px;
+border-radius: 24px; border: 1px solid rgba(220, 180, 60, 0.5);
+font-family: "华文楷体", "KaiTi", "楷体", "Noto Serif SC", serif;
+animation: fadeQuote 8s ease-in-out infinite; max-height: 280px; overflow: hidden; pointer-events: none;
+}
+@keyframes fadeQuote { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+.library-btn {
+writing-mode: vertical-rl; text-orientation: upright; background: linear-gradient(180deg, #5a3a1e, #3b1f0b);
+border: 2px solid #d4a017; color: #ffd966; padding: 18px 12px; border-radius: 30px;
+font-size: 1.2rem; font-weight: bold; letter-spacing: 6px; cursor: pointer; text-decoration: none;
+box-shadow: 0 6px 20px rgba(0,0,0,0.7), 0 0 15px rgba(245,197,66,0.5); transition: all 0.3s ease;
+font-family: "华文楷体", "KaiTi", "楷体", serif; text-align: center; display: flex;
+align-items: center; justify-content: center; line-height: 1.8;
+}
+.library-btn:hover { background: linear-gradient(180deg, #8b6914, #5a3a1e); box-shadow: 0 8px 25px rgba(245,197,66,0.9); transform: scale(1.05); color: #fff; }
+.main-card {
+position: relative; z-index: 10; width: 100%; max-width: 460px; background: rgba(30, 10, 10, 0.7);
+backdrop-filter: blur(20px); border-radius: 40px 40px 32px 32px; box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(220, 180, 60, 0.5), 0 0 30px rgba(220, 180, 60, 0.6);
+overflow: hidden; display: flex; flex-direction: column; align-items: center; margin: 20px auto;
+}
+.video-wrapper { width: 100%; background: #000; position: relative; border-bottom: 3px solid #d4a017; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6); }
+.video-wrapper::before { content: ""; display: block; padding-top: 56.25%; }
+.blessing-video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; background: #1a0a0a; outline: none; }
+.watermark-mask-top, .watermark-mask-bottom { position: absolute; left: 0; width: 100%; pointer-events: none; z-index: 2; }
+.watermark-mask-top { top: 0; height: 10%; background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent); }
+.watermark-mask-bottom { bottom: 0; height: 12%; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); }
+.fortune-area { width: 100%; padding: 28px 24px 32px; text-align: center; background: linear-gradient(180deg, rgba(60, 20, 20, 0.7) 0%, rgba(30, 10, 10, 0.9) 100%); display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.divine-title { font-size: 1.1rem; letter-spacing: 4px; color: #f5e56c; text-shadow: 0 0 8px #b8860b; border-top: 1px dashed #b8860b; border-bottom: 1px dashed #b8860b; padding: 10px 20px; display: inline-block; }
+.draw-btn { background: linear-gradient(180deg, #c99718, #7a4f0a); color: #ffecb3; border: 2px solid #f5c542; padding: 14px 40px; border-radius: 50px; font-size: 1.3rem; font-weight: bold; letter-spacing: 4px; cursor: pointer; box-shadow: 0 0 20px rgba(245, 197, 66, 0.7), 0 4px 10px rgba(0,0,0,0.7); transition: all 0.3s ease; font-family: "华文楷体", "KaiTi", "楷体", serif; margin: 10px 0 5px; position: relative; overflow: hidden; }
+.draw-btn:hover { background: linear-gradient(180deg, #e0b030, #9a6b18); box-shadow: 0 0 35px rgba(245, 197, 66, 1); transform: scale(1.03); }
+.draw-btn:active { transform: scale(0.97); }
+.incense-section {
+width: 100%;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 12px;
+margin: 20px 0 10px;
+}
+.incense-container {
+position: relative;
+width: 100%;
+max-width: 360px;
+margin: 0 auto;
+}
+.censer-stage {
+position: relative;
+width: 100%;
+padding-top: 100%;
+}
+#incense-canvas {
+position: absolute;
+top: 0; left: 0;
+width: 100%;
+height: 100%;
+z-index: 1;
+pointer-events: none;
+background: transparent;
+}
+.censer-cover {
+position: absolute;
+top: 0; left: 0;
+width: 100%;
+height: 100%;
+z-index: 2;
+pointer-events: none;
+}
+.incense-btn {
+background: linear-gradient(180deg, #8b6914, #5a3a1e);
+color: #ffecb3;
+border: 2px solid #d4a017;
+padding: 12px 30px;
+border-radius: 30px;
+font-size: 1.1rem;
+font-weight: bold;
+letter-spacing: 2px;
+cursor: pointer;
+box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+transition: all 0.3s;
+}
+.incense-btn:hover {
+background: linear-gradient(180deg, #a57c1a, #7a4f0a);
+box-shadow: 0 6px 20px rgba(245,197,66,0.8);
+transform: translateY(-2px);
+}
+.result-card { background: linear-gradient(135deg, #5a3a1e, #3b1f0b); border: 2px solid #d4a017; border-radius: 25px; padding: 25px 20px; margin: 10px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.7), 0 0 15px rgba(245,197,66,0.5); width: 100%; display: none; animation: fadeInUp 0.8s ease; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.result-sign { font-size: 2.2rem; font-weight: bold; color: #ffd966; text-shadow: 0 0 15px #daa520; margin-bottom: 10px; }
+.result-poem { font-size: 1.3rem; color: #f5e6c4; line-height: 1.8; margin: 15px 0; font-style: italic; border-left: 3px solid #d4a017; padding-left: 15px; text-align: left; }
+.result-note { font-size: 0.95rem; color: #eeddbb; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 15px; margin: 10px 0; }
+.result-hint { font-size: 0.9rem; color: #f5e56c; margin-top: 15px; font-style: italic; text-shadow: 0 0 8px #b8860b; }
+.result-whisper { font-size: 0.85rem; color: #ffcc80; margin-top: 8px; font-style: italic; opacity: 0.9; }
+.share-btn, .poster-btn, .proxy-btn { background: transparent; border: 1px solid #d4a017; color: #d4a017; padding: 8px 20px; border-radius: 20px; cursor: pointer; margin-top: 10px; font-size: 0.9rem; transition: all 0.3s; }
+.share-btn:hover, .poster-btn:hover, .proxy-btn:hover { background: #d4a017; color: #1a0a0a; }
+.falling-stick { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); width: 22px; height: 140px; background: linear-gradient(180deg, #f5e6c4, #c9a84c); border-radius: 8px 8px 20px 20px; box-shadow: 0 0 20px gold; z-index: 999; animation: stickFall 1.2s ease-in forwards; pointer-events: none; }
+@keyframes stickFall { 0% { top: -160px; opacity: 0; } 20% { opacity: 1; } 80% { top: 45%; } 100% { top: 52%; opacity: 0; } }
+.donate-btn { background: linear-gradient(180deg, #b8860b, #8b6914); color: #ffecb3; border: 1px solid #f5c542; padding: 12px 30px; border-radius: 40px; font-size: 1.1rem; font-weight: bold; letter-spacing: 3px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.6); transition: all 0.3s ease; margin-top: 10px; font-family: "华文楷体", "KaiTi", "楷体", serif; }
+.donate-btn:hover { background: linear-gradient(180deg, #d4a017, #a57c1a); box-shadow: 0 6px 20px rgba(245,197,66,0.8); transform: translateY(-2px); }
+.donate-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); z-index: 1000; justify-content: center; align-items: center; }
+.donate-modal.show { display: flex; }
+.donate-box { background: #3b1f0b; background-image: linear-gradient(45deg, #5a3a1e 25%, #3b1f0b 25%, #3b1f0b 75%, #5a3a1e 75%); background-size: 20px 20px; border: 3px solid #d4a017; border-radius: 30px; padding: 30px 25px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.8); max-width: 350px; width: 90%; }
+.donate-title { font-size: 1.6rem; color: #ffd966; margin-bottom: 15px; }
+.donate-slot { background: #1a0a0a; border: 2px dashed #d4a017; border-radius: 8px; padding: 10px; margin: 15px 0; color: #f5e6c4; }
+.qr-codes { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin: 20px 0; }
+.qr-item { text-align: center; color: #f5e6c4; }
+.qr-item img { width: 120px; height: 120px; border: 2px solid #d4a017; border-radius: 15px; background: white; padding: 5px; }
+.close-donate { background: transparent; border: 1px solid #d4a017; color: #d4a017; padding: 8px 25px; border-radius: 20px; cursor: pointer; margin-top: 10px; }
+.donate-counter { color: #f5e56c; margin-bottom: 10px; }
+.coin-fall-animation { position: absolute; top: -20px; left: 50%; width: 30px; height: 30px; background: radial-gradient(circle at 30% 30%, #ffd966, #b8860b); border-radius: 50%; box-shadow: 0 0 10px gold; animation: coinDrop 1s ease-in forwards; pointer-events: none; }
+@keyframes coinDrop { 0% { transform: translate(-50%, 0) rotate(0deg); opacity: 1; } 100% { transform: translate(-50%, 200px) rotate(720deg); opacity: 0; } }
+.refresh-hint { font-size: 0.8rem; color: #c0a86a; margin-top: 6px; opacity: 0.8; }
+.visitor-counter {
+position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 20;
+background: rgba(0,0,0,0.5); color: #f5e56c; padding: 5px 15px; border-radius: 20px;
+font-size: 0.85rem; border: 1px solid rgba(245,197,66,0.4);
+}
+.scrolling-bar {
+position: fixed; bottom: 0; left: 0; width: 100%; z-index: 20;
+background: rgba(0,0,0,0.6); color: #c0a86a; padding: 6px 0;
+font-size: 0.8rem; overflow: hidden; white-space: nowrap;
+}
+.scrolling-bar span { display: inline-block; animation: scrollText 20s linear infinite; }
+@keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+.classic-modal {
+display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center;
+}
+.classic-modal.show { display: flex; }
+.classic-box {
+background: #3b1f0b; border: 2px solid #d4a017; border-radius: 20px; padding: 20px;
+max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; color: #f5e6c4;
+box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+}
+.classic-box h2 { text-align: center; color: #ffd966; margin-bottom: 15px; }
+.classic-box p { line-height: 2; font-size: 0.9rem; }
+.classic-close { background: #b8860b; color: #fff; border: none; padding: 8px 20px; border-radius: 20px; cursor: pointer; margin-top: 15px; display: block; margin-left: auto; margin-right: auto; }
+.proxy-input-area {
+display: flex; gap: 8px; margin-top: 8px; justify-content: center;
+}
+.proxy-input-area input {
+padding: 8px 12px; border-radius: 20px; border: 1px solid #d4a017;
+background: rgba(0,0,0,0.5); color: #f5e6c4; font-size: 0.9rem; width: 140px;
+}
+.proxy-input-area button {
+padding: 8px 16px; border-radius: 20px; background: #5a3a1e;
+border: 1px solid #d4a017; color: #ffd966; cursor: pointer;
+}
+@media (max-width: 680px) { .side-decoration { display: none; } .main-card { max-width: 100%; margin: 10px 0; border-radius: 32px; } .draw-btn { font-size: 1.1rem; padding: 12px 30px; } .result-sign { font-size: 1.8rem; } }
+</style>
+</head>
+<body>
+<div class="auspicious-bg"></div>
+<div class="cloud-pattern"></div>
+<canvas id="coin-canvas"></canvas>
+<canvas id="smoke-canvas"></canvas>
+<div class="visitor-counter">今日第 <span id="visitorNum">88</span> 位香客</div>
+<div class="scrolling-bar"><span id="scrollText"> 金陵李善信 所求签已应验 特来还愿 | 姑苏林娘子 喜获上上签 | 粤东周先生 随喜添油 财神赐福 · 香烟达上</span></div>
+
+<!-- 左侧：太极图 + 道 -->
+<div class="side-decoration left-side">
+<div class="taiji-container">
+<svg class="bagua-svg" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="48" fill="none" stroke="#f5c542" stroke-width="3"/>
+<path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6" fill="#1a0a0a"/>
+<path d="M50 6 A44 44 0 0 0 50 94 A22 22 0 0 0 50 50 A22 22 0 0 1 50 6" fill="#f5c542"/>
+<circle cx="50" cy="28" r="6" fill="#1a0a0a"/>
+<circle cx="50" cy="72" r="6" fill="#f5c542"/>
+</svg>
+<div class="taiji-text">道</div>
+</div>
+<div class="quote-box" id="left-quote">上善若水</div>
+<div class="library-btn" onclick="openClassic('daodejing')"><br>道<br>德<br>经</div>
+</div>
+
+<!-- 右侧：佛徽章 + 佛 -->
+<div class="side-decoration right-side">
+<div class="fo-container">
+<svg class="fo-svg" viewBox="0 0 100 100">
+<!-- 莲花底纹 -->
+<circle cx="50" cy="50" r="48" fill="#1a0a0a" stroke="#f5c542" stroke-width="3"/>
+<!-- 八瓣莲花 -->
+<g opacity="0.7">
+<ellipse cx="50" cy="22" rx="12" ry="20" fill="none" stroke="#d4a017" stroke-width="2"/>
+<ellipse cx="50" cy="78" rx="12" ry="20" fill="none" stroke="#d4a017" stroke-width="2"/>
+<ellipse cx="22" cy="50" rx="20" ry="12" fill="none" stroke="#d4a017" stroke-width="2"/>
+<ellipse cx="78" cy="50" rx="20" ry="12" fill="none" stroke="#d4a017" stroke-width="2"/>
+<ellipse cx="30" cy="30" rx="14" ry="18" fill="none" stroke="#d4a017" stroke-width="1.5" transform="rotate(-45 30 30)"/>
+<ellipse cx="70" cy="30" rx="14" ry="18" fill="none" stroke="#d4a017" stroke-width="1.5" transform="rotate(45 70 30)"/>
+<ellipse cx="30" cy="70" rx="14" ry="18" fill="none" stroke="#d4a017" stroke-width="1.5" transform="rotate(45 30 70)"/>
+<ellipse cx="70" cy="70" rx="14" ry="18" fill="none" stroke="#d4a017" stroke-width="1.5" transform="rotate(-45 70 70)"/>
+</g>
+<!-- 中心圆 -->
+<circle cx="50" cy="50" r="16" fill="#3b1f0b" stroke="#f5c542" stroke-width="2"/>
+</svg>
+<div class="fo-text">佛</div>
+</div>
+<div class="quote-box" id="right-quote">观自在菩萨</div>
+<div class="library-btn" onclick="openClassic('fojing')"><br>佛<br>经</div>
+</div>
+
+<div class="main-card">
+<div class="video-wrapper">
+<video class="blessing-video" src="https://file.vidhubfile.com/imgtok/post/aevpt4s/f_001.mp4" autoplay muted loop playsinline></video>
+<div class="watermark-mask-top"></div>
+<div class="watermark-mask-bottom"></div>
+</div>
+<div class="fortune-area">
+<span class="divine-title">✨ 财 神 灵 签 ✨</span>
+<button class="draw-btn" id="drawButton"> 求 一 支 灵 签 </button>
+<div class="proxy-input-area" id="proxyArea" style="display:none;">
+<input type="text" id="proxyNameInput" placeholder="输入亲友名字">
+<button onclick="confirmProxyDraw()">代他求签</button>
+</div>
+<button class="proxy-btn" id="proxyButton" style="margin-top:4px;">❤️ 为亲友代求签</button>
+<p style="color:#c0a86a; font-size:0.8rem;">心诚则灵 · 点击求签</p>
+
+<div class="incense-section">
+<div class="incense-container">
+<div class="censer-stage">
+<canvas id="incense-canvas"></canvas>
+<img class="censer-cover" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'>
+<defs>
+<filter id='shadow' x='-10%25' y='-10%25' width='120%25' height='120%25'>
+<feDropShadow dx='0' dy='6' stdDeviation='8' flood-color='%23000000' flood-opacity='0.8'/>
+</filter>
+</defs>
+<rect x='142' y='305' width='76' height='16' fill='%233b1f0b' rx='6' filter='url(%23shadow)'/>
+<rect x='92' y='302' width='28' height='14' fill='%233b1f0b' rx='3'/>
+<rect x='240' y='302' width='28' height='14' fill='%233b1f0b' rx='3'/>
+<rect x='52' y='138' width='256' height='168' fill='%235c3a1e' rx='16' filter='url(%23shadow)'/>
+<rect x='52' y='138' width='256' height='168' fill='none' stroke='%23d4a017' stroke-width='4' rx='16'/>
+<rect x='60' y='146' width='240' height='152' fill='none' stroke='%23e6b422' stroke-width='1.5' rx='12' opacity='0.7'/>
+<line x1='52' y1='138' x2='308' y2='138' stroke='%23f0c040' stroke-width='5'/>
+<path d='M28 130 Q 6 142 28 158' fill='none' stroke='%234a2e14' stroke-width='22' stroke-linecap='round'/>
+<path d='M28 130 Q 6 142 28 158' fill='none' stroke='%23d4a017' stroke-width='2.5' stroke-linecap='round'/>
+<path d='M332 130 Q 354 142 332 158' fill='none' stroke='%234a2e14' stroke-width='22' stroke-linecap='round'/>
+<path d='M332 130 Q 354 142 332 158' fill='none' stroke='%23d4a017' stroke-width='2.5' stroke-linecap='round'/>
+<line x1='76' y1='172' x2='284' y2='172' stroke='%23d4a017' stroke-width='1.5' opacity='0.5'/>
+<line x1='76' y1='280' x2='284' y2='280' stroke='%23d4a017' stroke-width='1.5' opacity='0.5'/>
+<text x='180' y='245' font-family='华文楷体, KaiTi, 楷体, serif' font-size='36' font-weight='bold' fill='%23f5e56c' text-anchor='middle' dominant-baseline='middle' filter='url(%23shadow)'>有 求 必 应</text>
+</svg>" alt="香炉">
+</div>
+</div>
+<button class="incense-btn" id="incenseButton"> 点此敬香</button>
+<p style="color:#c0a86a; font-size:0.7rem;" id="signinHint">每点一次，香炉中增一根香</p>
+</div>
+
+<div class="result-card" id="resultCard">
+<div class="result-sign" id="signTitle"></div>
+<div class="result-poem" id="signPoem"></div>
+<div class="result-note" id="signNote"></div>
+<p class="result-hint" id="signHint"></p>
+<p class="result-whisper" id="signWhisper"></p>
+<p style="color:#f5e56c; margin-top:8px;" id="signTimeHint"></p>
+<p style="color:#f5e56c; margin-top:8px;">—— 财神亲批 ——</p>
+<div id="nameEntryArea" style="display:none; margin-top:8px;">
+<input type="text" id="nameInput" placeholder="留个名字，福泽绵长" style="padding:6px 12px; border-radius:20px; border:1px solid #d4a017; background:rgba(0,0,0,0.5); color:#f5e6c4; width:150px;">
+<button onclick="submitName()" style="padding:6px 14px; border-radius:20px; background:#5a3a1e; border:1px solid #d4a017; color:#ffd966; cursor:pointer;">留名</button>
+</div>
+<button class="share-btn" onclick="shareFortune()"> 分享此签</button>
+<button class="poster-btn" onclick="generatePoster()"> ️ 生成签文海报</button>
+</div>
+<button class="donate-btn" onclick="openDonate('donate')"> 随喜香油 · 福泽绵长 </button>
+<button class="donate-btn" onclick="openDonate('vow')" style="margin-top:4px;"> 灵验还愿 · 谢神添香 </button>
+<p class="refresh-hint">↻ 每次刷新页面，财神再次送福</p>
+</div>
+</div>
+
+<div class="donate-modal" id="donateModal">
+<div class="donate-box">
+<div class="donate-title" id="donateModalTitle"> 功德箱 </div>
+<div class="donate-counter">已有 <span id="donateCount">3</span> 位有缘人随喜</div>
+<div class="donate-slot" id="coinSlot"> 随喜功德 </div>
+<div class="qr-codes"><div class="qr-item"><img src="https://file.vidhubfile.com/imgtok/post/qlUTdRY/f_001.png" alt="赞赏码"><p>添香火·福自来</p></div></div>
+<button class="donate-btn" onclick="dropCoin()"> 投一枚功德钱</button>
+<button class="close-donate" onclick="document.getElementById('donateModal').classList.remove('show')">关闭功德箱</button>
+</div>
+</div>
+<div class="classic-modal" id="classicModal">
+<div class="classic-box" id="classicBox">
+<h2 id="classicTitle"></h2>
+<div id="classicContent"></div>
+<button class="classic-close" onclick="document.getElementById('classicModal').classList.remove('show')">关闭经卷</button>
+</div>
+</div>
+
+<script>
+(function() {
+function playShakeSound() { try { const a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='); a.play().catch(()=>{}); } catch(e) {} }
+const coinCanvas=document.getElementById('coin-canvas'), coinCtx=coinCanvas.getContext('2d');
+let cw,ch,particles=[];
+function Particle(){ this.x=Math.random()*cw; this.y=Math.random()*-ch; this.size=Math.random()*12+6; this.speedY=Math.random()*1.8+0.8; this.speedX=Math.random()*0.8-0.4; this.rotation=Math.random()*Math.PI*2; this.rotationSpeed=(Math.random()-0.5)*0.04; this.opacity=Math.random()*0.7+0.3; }
+Particle.prototype.update=function(){ this.y+=this.speedY; this.x+=this.speedX; this.rotation+=this.rotationSpeed; if(this.y>ch+20||this.x<-20||this.x>cw+20){this.y=Math.random()*-40; this.x=Math.random()*cw;} };
+Particle.prototype.draw=function(){ coinCtx.save(); coinCtx.translate(this.x,this.y); coinCtx.rotate(this.rotation); coinCtx.globalAlpha=this.opacity; coinCtx.beginPath(); coinCtx.arc(0,0,this.size/2,0,Math.PI*2); coinCtx.fillStyle='#f5c542'; coinCtx.fill(); coinCtx.strokeStyle='#b8860b'; coinCtx.lineWidth=1.2; coinCtx.stroke(); coinCtx.fillStyle='#8b4513'; coinCtx.fillRect(-this.size*0.15,-this.size*0.15,this.size*0.3,this.size*0.3); coinCtx.restore(); };
+function resizeCoinCanvas(){ cw=window.innerWidth; ch=window.innerHeight; coinCanvas.width=cw; coinCanvas.height=ch; particles=[]; for(let i=0;i<Math.min(Math.floor(cw*0.15),60);i++) particles.push(new Particle()); }
+function animateCoins(){ coinCtx.clearRect(0,0,cw,ch); for(let p of particles){p.update();p.draw();} requestAnimationFrame(animateCoins); }
+window.addEventListener('resize',resizeCoinCanvas); resizeCoinCanvas(); animateCoins();
+const smokeCanvas=document.getElementById('smoke-canvas'), smokeCtx=smokeCanvas.getContext('2d');
+let sw,sh,smokes=[];
+function Smoke(){ this.x=Math.random()*sw; this.y=sh+10; this.size=Math.random()*40+20; this.speedY=Math.random()*0.4+0.1; this.opacity=Math.random()*0.3+0.05; }
+Smoke.prototype.update=function(){ this.y-=this.speedY; this.opacity-=0.0008; if(this.y<-50||this.opacity<=0){this.y=sh+10; this.x=Math.random()*sw; this.opacity=Math.random()*0.3+0.05;} };
+Smoke.prototype.draw=function(){ smokeCtx.save(); smokeCtx.globalAlpha=this.opacity; smokeCtx.fillStyle='#f5e6c4'; smokeCtx.beginPath(); smokeCtx.arc(this.x,this.y,this.size,0,Math.PI*2); smokeCtx.fill(); smokeCtx.restore(); };
+function resizeSmokeCanvas(){ sw=window.innerWidth; sh=window.innerHeight; smokeCanvas.width=sw; smokeCanvas.height=sh; smokes=[]; for(let i=0;i<15;i++) smokes.push(new Smoke()); }
+function animateSmokes(){ smokeCtx.clearRect(0,0,sw,sh); for(let s of smokes){s.update();s.draw();} requestAnimationFrame(animateSmokes); }
+window.addEventListener('resize',resizeSmokeCanvas); resizeSmokeCanvas(); animateSmokes();
+let visitor=Math.floor(Math.random()*50)+50; document.getElementById('visitorNum').textContent=visitor;
+setInterval(()=>{ visitor+=Math.floor(Math.random()*3); document.getElementById('visitorNum').textContent=visitor; },15000);
+const L=["上善若水。水善利万物而不争。","道可道，非常道；名可名，非常名。","人法地，地法天，天法道，道法自然。","知人者智，自知者明。","大器晚成；大音希声；大象无形。","合抱之木，生于毫末；九层之台，起于累土。","祸兮福之所倚，福兮祸之所伏。","天下万物生于有，有生于无。","为学日益，为道日损。","天之道，利而不害；圣人之道，为而不争。","致虚极，守静笃。","道生一，一生二，二生三，三生万物。","知足不辱，知止不殆，可以长久。","大直若屈，大巧若拙，大辩若讷。","信言不美，美言不信。"];
+const R=["观自在菩萨，行深般若波罗蜜多时。","照见五蕴皆空，度一切苦厄。","色不异空，空不异色，色即是空，空即是色。","受想行识，亦复如是。","是诸法空相，不生不灭，不垢不净，不增不减。","心无挂碍，无挂碍故，无有恐怖。","远离颠倒梦想，究竟涅槃。","三世诸佛，依般若波罗蜜多故，得阿耨多罗三藐三菩提。","故知般若波罗蜜多，是大神咒，是大明咒，是无上咒，是无等等咒。","揭谛揭谛，波罗揭谛，波罗僧揭谛，菩提萨婆诃。","菩提本无树，明镜亦非台。","本来无一物，何处惹尘埃。","凡所有相，皆是虚妄。若见诸相非相，则见如来。","一切有为法，如梦幻泡影，如露亦如电，应作如是观。","应无所住而生其心。"];
+const le=document.getElementById('left-quote'), re=document.getElementById('right-quote');
+function rq(a){return a[Math.floor(Math.random()*a.length)];}
+le.textContent=rq(L); re.textContent=rq(R);
+setInterval(()=>{le.textContent=rq(L); re.textContent=rq(R);},8000);
+const scrollPool = [
+"金陵李善信 所求签已应验 特来还愿",
+"姑苏林娘子 喜获上上签",
+"粤东周先生 随喜添油 财神赐福",
+"长安王公子 还愿添香 福泽深厚",
+"洛阳赵小姐 代母求签 孝感财神",
+"成都陈居士 连续七日敬香 财神赐福"
+];
+function updateScrollText() {
+const names = JSON.parse(localStorage.getItem('incenseNames') || '[]');
+const all = [...scrollPool];
+if (names.length > 0) {
+all.push(names[Math.floor(Math.random() * names.length)] + " 留名祈福");
+}
+document.getElementById('scrollText').textContent = all.join(' | ') + ' · 香烟达上';
+}
+updateScrollText();
+setInterval(updateScrollText, 15000);
+const signLibrary = [
+{type:"上上", title:"上上签 · 金玉满堂", poem:"金玉满堂库，时运自亨通。\n贵人相指引，富贵万年长。", note:"此签大吉，求财得财，谋事可成。", hint:"此签若验，还望善信来添一缕香火，福气方能周而复始。", whisper:"财神悄悄说：今年财库丰盈。"},
+{type:"上上", title:"上上签 · 鸿运当头", poem:"红日照高林，财源滚滚临。\n福星常照命，万事尽从心。", note:"运势极佳，诸事顺遂。", hint:"财神见你心善，赐下鸿运当头。签已应验，还望来功德簿上留个名。", whisper:"财神悄悄说：鸿运给你了，闷声发大财。"},
+{type:"上上", title:"上上签 · 鱼跃龙门", poem:"水暖鱼龙变，风云际会时。\n一朝登甲第，平步上云梯。", note:"突破困境，飞黄腾达。", hint:"机缘已到，谢财神开青云路。", whisper:"财神悄悄说：这条鲤鱼跳过龙门了，赏！"},
+{type:"上上", title:"上上签 · 福寿康宁", poem:"松柏长青翠，祥云护此身。\n家和添百福，康泰值千金。", note:"平安健康，福气绵延。", hint:"心诚则灵，福寿双全。", whisper:"财神悄悄说：平安是最大的财。"},
+{type:"上上", title:"上上签 · 财源广进", poem:"四海财源至，千仓万箱盈。\n经营多得利，买卖有金声。", note:"正财偏财皆旺。", hint:"合伙做发财买卖。", whisper:"财神悄悄说：给你开了VIP财运通道。"},
+{type:"中", title:"中签 · 守得云开", poem:"云遮月暗夜，守得见光明。\n莫急一时快，稳步自功成。", note:"暂时阻滞，耐心等待转机。", hint:"静心守候，时机将到。", whisper:"财神悄悄说：别急，好饭不怕晚。"},
+{type:"中", title:"中签 · 随遇而安", poem:"流水随方圆，浮云任卷舒。\n心安即是福，何必问盈虚。", note:"平常心对待，福气自然来。", hint:"随缘就好，强求反失。", whisper:"财神悄悄说：心态摆正，运气自来。"},
+{type:"下", title:"下签 · 静待时机", poem:"风雨暂时至，阴霾不久留。\n守得云开后，明月照高楼。", note:"眼下虽有波折，但终将过去。", hint:"先安心，再图进。", whisper:"财神悄悄说：低谷就是起跳前的蹲下。"},
+{type:"稀有", title:"财神亲笔签 · 天赐洪福", poem:"财神亲笔赐，万中无一人。\n得此签者贵，福禄自随身。", note:"千载难逢的机缘，大吉大利。", hint:"此签极为稀有，恭喜你！", whisper:"财神悄悄说：这支签我亲手写的，你运气真好。"}
+];
+function getRandomSign() {
+const r = Math.random();
+if (r < 0.01) return signLibrary.find(s => s.type === "稀有");
+if (r < 0.25) return signLibrary.filter(s => s.type === "下")[Math.floor(Math.random() * 1)];
+if (r < 0.55) return signLibrary.filter(s => s.type === "中")[Math.floor(Math.random() * 2)];
+return signLibrary.filter(s => s.type === "上上")[Math.floor(Math.random() * 5)];
+}
+const resultCard=document.getElementById('resultCard'), signTitle=document.getElementById('signTitle');
+const signPoem=document.getElementById('signPoem'), signNote=document.getElementById('signNote');
+const signHint=document.getElementById('signHint'), signWhisper=document.getElementById('signWhisper');
+const signTimeHint=document.getElementById('signTimeHint');
+let currentSign=null;
+let isProxyMode = false;
+let proxyName = "";
+function getTimeHint() {
+const hour = new Date().getHours();
+if (hour < 5) return "夜深人静，财神巡游中……";
+if (hour < 7) return "卯时初至，紫气东来，宜求财。";
+if (hour < 11) return "巳时阳光正盛，财神临门，所求易成。";
+if (hour < 13) return "午时天地交泰，诚意可达天听。";
+if (hour < 17) return "未时金风送爽，偏财运旺。";
+if (hour < 19) return "酉时金鸡报晓，正财入库。";
+return "戌时财神归位，宜静心感恩。";
+}
+document.getElementById('drawButton').addEventListener('click',function(){
+if (isProxyMode) return;
+drawSign();
+});
+function drawSign() {
+currentSign = getRandomSign();
+signTitle.textContent = currentSign.title;
+signPoem.textContent = currentSign.poem;
+signNote.textContent = currentSign.note;
+signHint.textContent = currentSign.hint || "";
+signWhisper.textContent = currentSign.whisper || "";
+signTimeHint.textContent = getTimeHint();
+resultCard.style.display='block';
+resultCard.style.animation='none';
+resultCard.offsetHeight;
+resultCard.style.animation='fadeInUp 0.8s ease';
+const stick=document.createElement('div'); stick.className='falling-stick'; document.body.appendChild(stick);
+stick.addEventListener('animationend',()=>stick.remove());
+resultCard.scrollIntoView({behavior:'smooth',block:'center'});
+playShakeSound();
+document.getElementById('nameEntryArea').style.display = 'block';
+if (isProxyMode) {
+signHint.textContent = `此签为 ${proxyName} 所求，` + (currentSign.hint || "");
+isProxyMode = false;
+proxyName = "";
+document.getElementById('proxyArea').style.display = 'none';
+}
+}
+document.getElementById('proxyButton').addEventListener('click', () => {
+document.getElementById('proxyArea').style.display = 'flex';
+});
+window.confirmProxyDraw = function() {
+proxyName = document.getElementById('proxyNameInput').value.trim();
+if (!proxyName) { alert('请输入亲友名字'); return; }
+isProxyMode = true;
+drawSign();
+};
+window.submitName = function() {
+const name = document.getElementById('nameInput').value.trim();
+if (!name) return;
+const names = JSON.parse(localStorage.getItem('incenseNames') || '[]');
+names.push(name);
+localStorage.setItem('incenseNames', JSON.stringify(names));
+document.getElementById('nameEntryArea').style.display = 'none';
+updateScrollText();
+alert('已留名，福泽绵长！');
+};
+function checkSignIn() {
+const today = new Date().toDateString();
+const lastSign = localStorage.getItem('lastSignDate');
+let streak = parseInt(localStorage.getItem('signStreak') || '0');
+if (lastSign !== today) {
+streak = (lastSign === new Date(Date.now() - 86400000).toDateString()) ? streak + 1 : 1;
+localStorage.setItem('lastSignDate', today);
+localStorage.setItem('signStreak', streak);
+document.getElementById('signinHint').textContent = `连续第 ${streak} 天敬香，财神赐福加倍！`;
+} else {
+document.getElementById('signinHint').textContent = `今日已敬香，连续第 ${streak} 天，福泽绵长。`;
+}
+}
+checkSignIn();
+window.shareFortune=function(){
+if(!currentSign)return;
+const text = isProxyMode ?
+`我在财神庙为 ${proxyName} 求得一支灵签：${currentSign.title}！\n"${currentSign.poem.replace(/\n/g,'，')}"\n你也来试试 ${window.location.href}` :
+`我在财神庙抽到一支灵签：${currentSign.title}！\n"${currentSign.poem.replace(/\n/g,'，')}"\n你也来试试手气 ${window.location.href}`;
+if(navigator.share){navigator.share({title:'财神爷灵签',text:text}).catch(()=>{});}
+else{navigator.clipboard.writeText(text).then(()=>alert('签文已复制，去朋友圈粘贴分享吧！')).catch(()=>prompt('复制这段签文分享：',text));}
+};
+window.generatePoster = function() {
+if (!currentSign) return;
+const posterCanvas = document.createElement('canvas');
+posterCanvas.width = 400; posterCanvas.height = 600;
+const ctx = posterCanvas.getContext('2d');
+ctx.fillStyle = '#2d0e0e'; ctx.fillRect(0,0,400,600);
+ctx.fillStyle = '#f5e56c'; ctx.font = 'bold 28px "华文楷体"';
+ctx.textAlign = 'center';
+ctx.fillText(currentSign.title, 200, 100);
+ctx.font = '20px "华文楷体"';
+ctx.fillText(currentSign.poem.replace(/\n/g,' | '), 200, 300);
+ctx.fillText(currentSign.note, 200, 450);
+ctx.fillText('—— 财神亲批 ——', 200, 520);
+const img = posterCanvas.toDataURL('image/png');
+const link = document.createElement('a');
+link.download = '财神灵签.png';
+link.href = img;
+link.click();
+alert('海报已生成并下载，快去分享吧！');
+};
+window.dropCoin=function(){
+const slot=document.getElementById('coinSlot'), span=document.getElementById('donateCount');
+span.textContent=(parseInt(span.textContent)||0)+1;
+const coin=document.createElement('div'); coin.className='coin-fall-animation'; slot.appendChild(coin);
+coin.addEventListener('animationend',()=>coin.remove());
+slot.innerHTML=' 功德 +1 '; setTimeout(()=>{slot.innerHTML=' 随喜功德 ';},1500);
+};
+window.openDonate = function(mode) {
+const modal = document.getElementById('donateModal');
+const title = document.getElementById('donateModalTitle');
+if (mode === 'vow') {
+title.textContent = ' 还愿谢神';
+document.getElementById('coinSlot').innerHTML = '所求灵验，特来谢神。一缕清香，一份心意，福泽绵长，善缘永续。';
+} else {
+title.textContent = '功德箱';
+document.getElementById('coinSlot').innerHTML = '随喜功德';
+}
+modal.classList.add('show');
+};
+const classics={
+daodejing:{title:'道德经 · 道篇',content:'道可道，非常道；名可名，非常名。……'},
+fojing:{title:'般若波罗蜜多心经',content:'观自在菩萨，行深般若波罗蜜多时……'}
+};
+window.openClassic=function(key){
+const data=classics[key]; if(!data)return;
+document.getElementById('classicTitle').textContent=data.title;
+document.getElementById('classicContent').innerHTML='<p>'+data.content+'</p>';
+document.getElementById('classicModal').classList.add('show');
+};
+// 敬香逻辑
+const incenseCanvas = document.getElementById('incense-canvas');
+const incenseCtx = incenseCanvas.getContext('2d');
+const incenseBtn = document.getElementById('incenseButton');
+const censerStage = document.querySelector('.censer-stage');
+let incenseSticks = [];
+let incenseParticles = [];
+const INSERT_Y_RATIO = 0.42;
+function getDims() {
+const w = incenseCanvas.width;
+const h = incenseCanvas.height;
+return { w, h, centerX: w * 0.5, stickInsertY: h * INSERT_Y_RATIO };
+}
+function initThreeSticks() {
+if (incenseSticks.length === 0) {
+const d = getDims();
+for (let i = 0; i < 3; i++) {
+incenseSticks.push({
+x: d.centerX + (i - 1) * 12,
+y: d.stickInsertY,
+height: 65 + Math.random() * 14,
+offsetX: (i - 1) * 12,
+startTime: Date.now()
+});
+}
+}
+}
+function resizeIncenseCanvas() {
+const rect = censerStage.getBoundingClientRect();
+incenseCanvas.width = rect.width;
+incenseCanvas.height = rect.height;
+const d = getDims();
+incenseSticks.forEach(stick => {
+stick.y = d.stickInsertY;
+stick.x = d.centerX + (stick.offsetX || 0);
+});
+}
+window.addEventListener('resize', resizeIncenseCanvas);
+window.addEventListener('load', () => {
+resizeIncenseCanvas();
+initThreeSticks();
+});
+setTimeout(() => {
+resizeIncenseCanvas();
+initThreeSticks();
+}, 600);
+incenseBtn.addEventListener('click', () => {
+checkSignIn();
+const d = getDims();
+const newOffset = (incenseSticks.length % 7 - 3) * 9;
+incenseSticks.push({
+x: d.centerX + newOffset,
+y: d.stickInsertY,
+height: 65 + Math.random() * 16,
+offsetX: newOffset,
+startTime: Date.now()
+});
+for (let i = 0; i < 8; i++) {
+incenseParticles.push(createParticle(d.centerX + newOffset, d.stickInsertY - 10));
+}
+playShakeSound();
+});
+function createParticle(x, y) {
+return {
+x: x + (Math.random() - 0.5) * 6,
+y: y - Math.random() * 4,
+vx: (Math.random() - 0.5) * 0.3,
+vy: -0.3 - Math.random() * 0.5,
+life: 1.0,
+size: 2 + Math.random() * 3
+};
+}
+function drawIncense() {
+if (!incenseCanvas.width || !incenseCanvas.height) {
+requestAnimationFrame(drawIncense);
+return;
+}
+incenseCtx.clearRect(0, 0, incenseCanvas.width, incenseCanvas.height);
+incenseSticks.forEach(stick => {
+const baseX = stick.x;
+const baseY = stick.y;
+incenseCtx.save();
+incenseCtx.translate(baseX, baseY);
+const gradient = incenseCtx.createLinearGradient(0, 0, 0, -stick.height);
+gradient.addColorStop(0, '#5c3a1e');
+gradient.addColorStop(1, '#3b1f0b');
+incenseCtx.fillStyle = gradient;
+incenseCtx.fillRect(-2.5, 0, 5, -stick.height);
+incenseCtx.fillStyle = '#ff5500';
+incenseCtx.beginPath();
+incenseCtx.arc(0, -stick.height, 4.5, 0, Math.PI * 2);
+incenseCtx.fill();
+incenseCtx.fillStyle = '#ffaa00';
+incenseCtx.beginPath();
+incenseCtx.arc(0, -stick.height, 2.5, 0, Math.PI * 2);
+incenseCtx.fill();
+incenseCtx.restore();
+if (Math.random() < 0.4) {
+incenseParticles.push(createParticle(baseX, baseY - stick.height));
+}
+});
+for (let i = incenseParticles.length - 1; i >= 0; i--) {
+const p = incenseParticles[i];
+p.x += p.vx;
+p.y += p.vy;
+p.life -= 0.01;
+if (p.life <= 0 || p.y < 15) {
+incenseParticles.splice(i, 1);
+continue;
+}
+incenseCtx.save();
+incenseCtx.globalAlpha = p.life * 0.45;
+incenseCtx.fillStyle = '#d0b070';
+incenseCtx.beginPath();
+incenseCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+incenseCtx.fill();
+incenseCtx.restore();
+}
+requestAnimationFrame(drawIncense);
+}
+drawIncense();
+})();
+</script>
+</body>
+</html>
